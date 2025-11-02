@@ -1,0 +1,642 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pydoom</title>
+    <style>
+        :root {
+            --bg-color: #ffffff;
+            --text-color: #333333;
+            --header-bg: #f0f0f0;
+            --card-bg: #f8f8f8;
+            --accent-color: #4a6fa5;
+            --button-bg: #4a6fa5;
+            --button-text: #ffffff;
+            --border-color: #dddddd;
+            --link-color: #2c5aa0;
+        }
+
+        [data-theme="dark"] {
+            --bg-color: #1a1a1a;
+            --text-color: #e0e0e0;
+            --header-bg: #2d2d2d;
+            --card-bg: #252525;
+            --accent-color: #6a8fc5;
+            --button-bg: #6a8fc5;
+            --button-text: #ffffff;
+            --border-color: #444444;
+            --link-color: #6a8fc5;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            transition: background-color 0.3s, color 0.3s;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            line-height: 1.6;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+            flex: 1;
+        }
+
+        header {
+            background-color: var(--header-bg);
+            padding: 20px 0;
+            border-bottom: 1px solid var(--border-color);
+            margin-bottom: 30px;
+        }
+
+        .header-content {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        h1 {
+            color: var(--accent-color);
+            font-size: 2.5rem;
+        }
+
+        .header-controls {
+            display: flex;
+            gap: 15px;
+            align-items: center;
+        }
+
+        .theme-switcher {
+            display: flex;
+            gap: 10px;
+        }
+
+        .theme-btn, .lang-btn {
+            background-color: var(--button-bg);
+            color: var(--button-text);
+            border: none;
+            padding: 8px 16px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-weight: 500;
+        }
+
+        .theme-btn:hover, .lang-btn:hover {
+            opacity: 0.9;
+        }
+
+        .theme-btn.active, .lang-btn.active {
+            box-shadow: 0 0 0 2px var(--accent-color);
+        }
+
+        .game-info {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+            margin-bottom: 40px;
+        }
+
+        .card {
+            background-color: var(--card-bg);
+            border-radius: 8px;
+            padding: 25px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+
+        h2 {
+            color: var(--accent-color);
+            margin-bottom: 15px;
+            font-size: 1.8rem;
+        }
+
+        h3 {
+            color: var(--accent-color);
+            margin: 20px 0 10px;
+            font-size: 1.3rem;
+        }
+
+        .controls-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            margin: 15px 0;
+        }
+
+        .control-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 8px 0;
+            border-bottom: 1px dashed var(--border-color);
+        }
+
+        .key {
+            background-color: var(--header-bg);
+            padding: 3px 8px;
+            border-radius: 4px;
+            font-family: monospace;
+            font-weight: bold;
+        }
+
+        .features {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 20px;
+            margin: 30px 0;
+        }
+
+        .feature-card {
+            background-color: var(--card-bg);
+            border-radius: 8px;
+            padding: 20px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+
+        .feature-icon {
+            font-size: 2rem;
+            margin-bottom: 10px;
+            color: var(--accent-color);
+        }
+
+        .code-block {
+            background-color: var(--header-bg);
+            padding: 15px;
+            border-radius: 6px;
+            font-family: 'Courier New', monospace;
+            margin: 15px 0;
+            overflow-x: auto;
+        }
+
+        .author {
+            text-align: center;
+            margin-top: 40px;
+            padding-top: 20px;
+            border-top: 1px solid var(--border-color);
+            color: var(--accent-color);
+            font-weight: bold;
+        }
+
+        .bottom-links {
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+            margin-top: 30px;
+            margin-bottom: 20px;
+        }
+
+        .link-btn {
+            display: inline-block;
+            background-color: var(--button-bg);
+            color: var(--button-text);
+            text-decoration: none;
+            padding: 12px 24px;
+            border-radius: 6px;
+            font-weight: 500;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+
+        .link-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+        }
+
+        @media (max-width: 768px) {
+            .game-info {
+                grid-template-columns: 1fr;
+            }
+            
+            .header-content {
+                flex-direction: column;
+                gap: 15px;
+            }
+            
+            .header-controls {
+                flex-direction: column;
+            }
+            
+            .controls-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .bottom-links {
+                flex-direction: column;
+                align-items: center;
+            }
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <div class="container">
+            <div class="header-content">
+                <h1 data-lang="zh">Pydoom</h1>
+                <div class="header-controls">
+                    <div class="theme-switcher">
+                        <button class="theme-btn active" id="light-theme" data-lang="zh">浅色</button>
+                        <button class="theme-btn" id="dark-theme" data-lang="zh">深色</button>
+                        <button class="theme-btn" id="system-theme" data-lang="zh">跟随系统</button>
+                    </div>
+                    <div class="language-switcher">
+                        <button class="lang-btn active" id="lang-zh">中文</button>
+                        <button class="lang-btn" id="lang-en">English</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <div class="container">
+        <section class="game-info">
+            <div class="card">
+                <h2 data-lang="zh">游戏简介</h2>
+                <p data-lang="zh">这是一个使用Python和Pygame实现的类似经典Doom游戏的第一人称射击游戏。游戏使用射线投射技术实现3D效果，包含敌人AI、武器系统和多个关卡。</p>
+                
+                <h3 data-lang="zh">游戏特点</h3>
+                <ul>
+                    <li data-lang="zh">使用Python和Pygame开发</li>
+                    <li data-lang="zh">射线投射3D渲染技术</li>
+                    <li data-lang="zh">智能敌人AI系统</li>
+                    <li data-lang="zh">武器射击和动画效果</li>
+                    <li data-lang="zh">多个关卡设计</li>
+                    <li data-lang="zh">完整的HUD界面</li>
+                </ul>
+            </div>
+            
+            <div class="card">
+                <h2 data-lang="zh">游戏控制</h2>
+                <div class="controls-grid">
+                    <div class="control-item">
+                        <span data-lang="zh">前进</span>
+                        <span class="key">W / ↑</span>
+                    </div>
+                    <div class="control-item">
+                        <span data-lang="zh">后退</span>
+                        <span class="key">S / ↓</span>
+                    </div>
+                    <div class="control-item">
+                        <span data-lang="zh">左转</span>
+                        <span class="key">A / ←</span>
+                    </div>
+                    <div class="control-item">
+                        <span data-lang="zh">右转</span>
+                        <span class="key">D / →</span>
+                    </div>
+                    <div class="control-item">
+                        <span data-lang="zh">左平移</span>
+                        <span class="key">Q</span>
+                    </div>
+                    <div class="control-item">
+                        <span data-lang="zh">右平移</span>
+                        <span class="key">E</span>
+                    </div>
+                    <div class="control-item">
+                        <span data-lang="zh">射击</span>
+                        <span class="key">空格</span>
+                    </div>
+                    <div class="control-item">
+                        <span data-lang="zh">重新开始</span>
+                        <span class="key">R</span>
+                    </div>
+                    <div class="control-item">
+                        <span data-lang="zh">退出游戏</span>
+                        <span class="key">ESC</span>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section class="features">
+            <div class="feature-card">
+                <div class="feature-icon">🎮</div>
+                <h3 data-lang="zh">游戏机制</h3>
+                <p data-lang="zh">玩家需要在多个关卡中消灭所有敌人，同时管理生命值和弹药资源。游戏包含不同类型的敌人，每种敌人都有独特的行为模式。</p>
+            </div>
+            
+            <div class="feature-card">
+                <div class="feature-icon">👾</div>
+                <h3 data-lang="zh">敌人AI</h3>
+                <p data-lang="zh">敌人具有三种行为状态：巡逻、追逐和攻击。它们能够检测玩家的位置并做出相应的反应，提供具有挑战性的游戏体验。</p>
+            </div>
+            
+            <div class="feature-card">
+                <div class="feature-icon">🔫</div>
+                <h3 data-lang="zh">武器系统</h3>
+                <p data-lang="zh">游戏包含完整的武器系统，具有射击动画、弹药管理和伤害计算。玩家需要合理使用有限的弹药来消灭敌人。</p>
+            </div>
+            
+            <div class="feature-card">
+                <div class="feature-icon">🏆</div>
+                <h3 data-lang="zh">关卡系统</h3>
+                <p data-lang="zh">游戏包含多个关卡，每个关卡都有独特的地图设计和敌人配置。随着关卡推进，难度逐渐增加，为玩家提供持续的挑战。</p>
+            </div>
+        </section>
+
+        <section class="card">
+            <h2 data-lang="zh">技术实现</h2>
+            <p data-lang="zh">游戏使用Python和Pygame库开发，采用射线投射算法实现3D渲染效果。以下是游戏的核心代码结构：</p>
+            
+            <div class="code-block">
+# 游戏主循环示例
+while running:
+    # 处理事件
+    for event in pygame.event.get():
+        if event.type == pygame.QUIT:
+            running = False
+            
+    # 更新游戏状态
+    player.update()
+    for enemy in enemies:
+        enemy.update(player)
+    weapon.update()
+    
+    # 渲染游戏画面
+    renderer.render(player, level)
+    weapon.draw(screen)
+    hud.draw(player)
+    
+    # 更新显示
+    pygame.display.flip()
+    clock.tick(60)
+            </div>
+            
+            <p data-lang="zh">游戏采用模块化设计，将不同功能分离到独立的文件中：</p>
+            <ul>
+                <li><strong>main.py</strong> - <span data-lang="zh">程序入口</span></li>
+                <li><strong>game.py</strong> - <span data-lang="zh">游戏主循环和状态管理</span></li>
+                <li><strong>player.py</strong> - <span data-lang="zh">玩家角色控制</span></li>
+                <li><strong>enemy.py</strong> - <span data-lang="zh">敌人AI和行为</span></li>
+                <li><strong>weapon.py</strong> - <span data-lang="zh">武器系统和动画</span></li>
+                <li><strong>level.py</strong> - <span data-lang="zh">关卡设计和地图生成</span></li>
+                <li><strong>renderer.py</strong> - <span data-lang="zh">3D渲染引擎</span></li>
+                <li><strong>settings.py</strong> - <span data-lang="zh">游戏配置和常量</span></li>
+            </ul>
+        </section>
+
+        <div class="bottom-links">
+            <a href="https://github.com/Rex2516S/pydoom" class="link-btn" target="_blank" data-lang="zh">github源码</a>
+            <a href="https://wwye.lanzouu.com/iMjtN39xdvlg" class="link-btn" target="_blank" data-lang="zh">蓝奏云源码</a>
+        </div>
+
+        <div class="author">
+            by:kyle_A_10000
+        </div>
+    </div>
+
+    <script>
+        // 语言切换功能
+        const langZhBtn = document.getElementById('lang-zh');
+        const langEnBtn = document.getElementById('lang-en');
+        
+        // 语言文本映射
+        const translations = {
+            zh: {
+                // 标题
+                "Pydoom": "Pydoom",
+                
+                // 主题按钮
+                "浅色": "浅色",
+                "深色": "深色",
+                "跟随系统": "跟随系统",
+                
+                // 游戏简介
+                "游戏简介": "游戏简介",
+                "这是一个使用Python和Pygame实现的类似经典Doom游戏的第一人称射击游戏。游戏使用射线投射技术实现3D效果，包含敌人AI、武器系统和多个关卡。": "这是一个使用Python和Pygame实现的类似经典Doom游戏的第一人称射击游戏。游戏使用射线投射技术实现3D效果，包含敌人AI、武器系统和多个关卡。",
+                "游戏特点": "游戏特点",
+                "使用Python和Pygame开发": "使用Python和Pygame开发",
+                "射线投射3D渲染技术": "射线投射3D渲染技术",
+                "智能敌人AI系统": "智能敌人AI系统",
+                "武器射击和动画效果": "武器射击和动画效果",
+                "多个关卡设计": "多个关卡设计",
+                "完整的HUD界面": "完整的HUD界面",
+                
+                // 游戏控制
+                "游戏控制": "游戏控制",
+                "前进": "前进",
+                "后退": "后退",
+                "左转": "左转",
+                "右转": "右转",
+                "左平移": "左平移",
+                "右平移": "右平移",
+                "射击": "射击",
+                "重新开始": "重新开始",
+                "退出游戏": "退出游戏",
+                
+                // 功能卡片
+                "游戏机制": "游戏机制",
+                "玩家需要在多个关卡中消灭所有敌人，同时管理生命值和弹药资源。游戏包含不同类型的敌人，每种敌人都有独特的行为模式。": "玩家需要在多个关卡中消灭所有敌人，同时管理生命值和弹药资源。游戏包含不同类型的敌人，每种敌人都有独特的行为模式。",
+                "敌人AI": "敌人AI",
+                "敌人具有三种行为状态：巡逻、追逐和攻击。它们能够检测玩家的位置并做出相应的反应，提供具有挑战性的游戏体验。": "敌人具有三种行为状态：巡逻、追逐和攻击。它们能够检测玩家的位置并做出相应的反应，提供具有挑战性的游戏体验。",
+                "武器系统": "武器系统",
+                "游戏包含完整的武器系统，具有射击动画、弹药管理和伤害计算。玩家需要合理使用有限的弹药来消灭敌人。": "游戏包含完整的武器系统，具有射击动画、弹药管理和伤害计算。玩家需要合理使用有限的弹药来消灭敌人。",
+                "关卡系统": "关卡系统",
+                "游戏包含多个关卡，每个关卡都有独特的地图设计和敌人配置。随着关卡推进，难度逐渐增加，为玩家提供持续的挑战。": "游戏包含多个关卡，每个关卡都有独特的地图设计和敌人配置。随着关卡推进，难度逐渐增加，为玩家提供持续的挑战。",
+                
+                // 技术实现
+                "技术实现": "技术实现",
+                "游戏使用Python和Pygame库开发，采用射线投射算法实现3D渲染效果。以下是游戏的核心代码结构：": "游戏使用Python和Pygame库开发，采用射线投射算法实现3D渲染效果。以下是游戏的核心代码结构：",
+                "游戏采用模块化设计，将不同功能分离到独立的文件中：": "游戏采用模块化设计，将不同功能分离到独立的文件中：",
+                "程序入口": "程序入口",
+                "游戏主循环和状态管理": "游戏主循环和状态管理",
+                "玩家角色控制": "玩家角色控制",
+                "敌人AI和行为": "敌人AI和行为",
+                "武器系统和动画": "武器系统和动画",
+                "关卡设计和地图生成": "关卡设计和地图生成",
+                "3D渲染引擎": "3D渲染引擎",
+                "游戏配置和常量": "游戏配置和常量",
+                
+                // 底部按钮
+                "github源码": "github源码",
+                "蓝奏云源码": "蓝奏云源码"
+            },
+            en: {
+                // 标题
+                "Pydoom": "Pydoom",
+                
+                // 主题按钮
+                "浅色": "Light",
+                "深色": "Dark",
+                "跟随系统": "System",
+                
+                // 游戏简介
+                "游戏简介": "Game Introduction",
+                "这是一个使用Python和Pygame实现的类似经典Doom游戏的第一人称射击游戏。游戏使用射线投射技术实现3D效果，包含敌人AI、武器系统和多个关卡。": "This is a first-person shooter game similar to the classic Doom, implemented using Python and Pygame. The game uses raycasting technology to achieve 3D effects and includes enemy AI, weapon systems, and multiple levels.",
+                "游戏特点": "Game Features",
+                "使用Python和Pygame开发": "Developed with Python and Pygame",
+                "射线投射3D渲染技术": "Raycasting 3D rendering technology",
+                "智能敌人AI系统": "Intelligent enemy AI system",
+                "武器射击和动画效果": "Weapon shooting and animation effects",
+                "多个关卡设计": "Multiple level designs",
+                "完整的HUD界面": "Complete HUD interface",
+                
+                // 游戏控制
+                "游戏控制": "Game Controls",
+                "前进": "Move Forward",
+                "后退": "Move Backward",
+                "左转": "Turn Left",
+                "右转": "Turn Right",
+                "左平移": "Strafe Left",
+                "右平移": "Strafe Right",
+                "射击": "Fire Weapon",
+                "重新开始": "Restart Game",
+                "退出游戏": "Quit Game",
+                
+                // 功能卡片
+                "游戏机制": "Game Mechanics",
+                "玩家需要在多个关卡中消灭所有敌人，同时管理生命值和弹药资源。游戏包含不同类型的敌人，每种敌人都有独特的行为模式。": "Players need to eliminate all enemies in multiple levels while managing health and ammunition resources. The game includes different types of enemies, each with unique behavior patterns.",
+                "敌人AI": "Enemy AI",
+                "敌人具有三种行为状态：巡逻、追逐和攻击。它们能够检测玩家的位置并做出相应的反应，提供具有挑战性的游戏体验。": "Enemies have three behavioral states: patrol, chase, and attack. They can detect the player's position and respond accordingly, providing a challenging gaming experience.",
+                "武器系统": "Weapon System",
+                "游戏包含完整的武器系统，具有射击动画、弹药管理和伤害计算。玩家需要合理使用有限的弹药来消灭敌人。": "The game includes a complete weapon system with shooting animations, ammunition management, and damage calculation. Players need to use limited ammunition wisely to eliminate enemies.",
+                "关卡系统": "Level System",
+                "游戏包含多个关卡，每个关卡都有独特的地图设计和敌人配置。随着关卡推进，难度逐渐增加，为玩家提供持续的挑战。": "The game includes multiple levels, each with unique map designs and enemy configurations. As the levels progress, the difficulty gradually increases, providing continuous challenges for players.",
+                
+                // 技术实现
+                "技术实现": "Technical Implementation",
+                "游戏使用Python和Pygame库开发，采用射线投射算法实现3D渲染效果。以下是游戏的核心代码结构：": "The game is developed using Python and Pygame libraries, using raycasting algorithm to achieve 3D rendering effects. The following is the core code structure of the game:",
+                "游戏采用模块化设计，将不同功能分离到独立的文件中：": "The game adopts a modular design, separating different functions into independent files:",
+                "程序入口": "Program entry",
+                "游戏主循环和状态管理": "Game main loop and state management",
+                "玩家角色控制": "Player character control",
+                "敌人AI和行为": "Enemy AI and behavior",
+                "武器系统和动画": "Weapon system and animation",
+                "关卡设计和地图生成": "Level design and map generation",
+                "3D渲染引擎": "3D rendering engine",
+                "游戏配置和常量": "Game configuration and constants",
+                
+                // 底部按钮
+                "github源码": "GitHub Source",
+                "蓝奏云源码": "LanZou Source"
+            }
+        };
+
+        // 初始化语言
+        function initLanguage() {
+            const savedLang = localStorage.getItem('language') || 'zh';
+            setLanguage(savedLang);
+            updateActiveLangButton(savedLang);
+        }
+        
+        // 设置语言
+        function setLanguage(lang) {
+            document.documentElement.setAttribute('lang', lang);
+            localStorage.setItem('language', lang);
+            
+            // 更新所有带有data-lang属性的元素
+            const elements = document.querySelectorAll('[data-lang]');
+            elements.forEach(element => {
+                const key = element.textContent.trim();
+                if (translations[lang] && translations[lang][key]) {
+                    element.textContent = translations[lang][key];
+                }
+            });
+            
+            // 更新按钮文本
+            document.querySelectorAll('.theme-btn').forEach(btn => {
+                const key = btn.textContent.trim();
+                if (translations[lang] && translations[lang][key]) {
+                    btn.textContent = translations[lang][key];
+                }
+            });
+        }
+        
+        // 更新活动语言按钮状态
+        function updateActiveLangButton(lang) {
+            langZhBtn.classList.remove('active');
+            langEnBtn.classList.remove('active');
+            
+            if (lang === 'zh') {
+                langZhBtn.classList.add('active');
+            } else {
+                langEnBtn.classList.add('active');
+            }
+        }
+        
+        // 事件监听
+        langZhBtn.addEventListener('click', () => {
+            setLanguage('zh');
+            updateActiveLangButton('zh');
+        });
+        
+        langEnBtn.addEventListener('click', () => {
+            setLanguage('en');
+            updateActiveLangButton('en');
+        });
+        
+        // 主题切换功能
+        const lightThemeBtn = document.getElementById('light-theme');
+        const darkThemeBtn = document.getElementById('dark-theme');
+        const systemThemeBtn = document.getElementById('system-theme');
+        
+        // 初始化主题
+        function initTheme() {
+            const savedTheme = localStorage.getItem('theme') || 'system';
+            setTheme(savedTheme);
+            updateActiveButton(savedTheme);
+        }
+        
+        // 设置主题
+        function setTheme(theme) {
+            document.documentElement.setAttribute('data-theme', theme);
+            localStorage.setItem('theme', theme);
+            
+            if (theme === 'system') {
+                // 跟随系统主题
+                const systemPrefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+                document.documentElement.setAttribute('data-theme', systemPrefersDark ? 'dark' : 'light');
+            }
+        }
+        
+        // 更新活动按钮状态
+        function updateActiveButton(theme) {
+            lightThemeBtn.classList.remove('active');
+            darkThemeBtn.classList.remove('active');
+            systemThemeBtn.classList.remove('active');
+            
+            if (theme === 'light') {
+                lightThemeBtn.classList.add('active');
+            } else if (theme === 'dark') {
+                darkThemeBtn.classList.add('active');
+            } else {
+                systemThemeBtn.classList.add('active');
+            }
+        }
+        
+        // 事件监听
+        lightThemeBtn.addEventListener('click', () => {
+            setTheme('light');
+            updateActiveButton('light');
+        });
+        
+        darkThemeBtn.addEventListener('click', () => {
+            setTheme('dark');
+            updateActiveButton('dark');
+        });
+        
+        systemThemeBtn.addEventListener('click', () => {
+            setTheme('system');
+            updateActiveButton('system');
+        });
+        
+        // 监听系统主题变化
+        window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', (e) => {
+            if (localStorage.getItem('theme') === 'system') {
+                setTheme('system');
+            }
+        });
+        
+        // 初始化
+        initTheme();
+        initLanguage();
+    </script>
+</body>
+</html>
